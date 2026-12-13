@@ -8,16 +8,19 @@ on:
       - 'WorldFX_Android_Project.zip'
       - '.github/workflows/android.yml'
 
+permissions:
+  contents: read
+
 jobs:
   build:
     runs-on: ubuntu-latest
 
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
 
       - name: Setup Java
-        uses: actions/setup-java@v4
+        uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: '17'
@@ -30,11 +33,20 @@ jobs:
       - name: Setup Android SDK
         uses: android-actions/setup-android@v3
 
-      - name: Install Android SDK
-        run: sdkmanager "platforms;android-35" "build-tools;35.0.0"
+      - name: Accept Android SDK Licenses
+        run: |
+          yes | sdkmanager --sdk_root="$ANDROID_HOME" --licenses
+
+      - name: Install Android SDK Packages
+        run: |
+          sdkmanager --sdk_root="$ANDROID_HOME" --install \
+            "platform-tools" \
+            "platforms;android-35" \
+            "build-tools;35.0.0"
 
       - name: Extract project
-        run: unzip WorldFX_Android_Project.zip
+        run: |
+          unzip -o WorldFX_Android_Project.zip
 
       - name: Build APK
         run: |
